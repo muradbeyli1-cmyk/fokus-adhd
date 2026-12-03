@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Çaşdırıcı animasiyaları */
+@keyframes fk-wobble {
+  0%, 100% { transform: rotate(-8deg) scale(1); }
+  50% { transform: rotate(8deg) scale(1.08); }
+}
+@keyframes fk-flap {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-14px) scaleY(0.85); }
+}
+@keyframes fk-roll {
+  from { transform: rotate(0deg) translateX(-18px); }
+  to { transform: rotate(360deg) translateX(18px); }
+}
+@keyframes fk-fly {
+  0% { transform: translate(-30px, 12px) rotate(-6deg); }
+  100% { transform: translate(30px, -12px) rotate(6deg); }
+}
+@keyframes fk-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+@keyframes fk-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+@keyframes fk-slide-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fk-d-gong { animation: fk-wobble 1.2s ease-in-out infinite; }
+.fk-d-bowling { animation: fk-roll 1.4s linear infinite alternate; }
+.fk-d-birds { animation: fk-flap 0.7s ease-in-out infinite; }
+.fk-d-warrior { animation: fk-pulse 1s ease-in-out infinite; }
+.fk-d-saber { animation: fk-wobble 0.8s ease-in-out infinite; }
+.fk-d-plane { animation: fk-fly 2.2s ease-in-out infinite alternate; }
+.fk-d-dog { animation: fk-pulse 0.6s ease-in-out infinite; }
+.fk-d-car { animation: fk-fly 1.4s ease-in-out infinite alternate; }
+
+.fk-float { animation: fk-float 5s ease-in-out infinite; }
+.fk-slide-up { animation: fk-slide-up 0.7s ease both; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
