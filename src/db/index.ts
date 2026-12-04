@@ -56,16 +56,31 @@ function getPool(): Pool {
     if (!databaseUrl) {
       throw new Error("DATABASE_URL is required");
     }
-    const poolInstance = new Pool({
+    const rawPool = new Pool({
       connectionString: databaseUrl,
     });
-    globalForDb.__arenaNextJsPostgresqlPool = poolInstance;
-    globalForDb.__arenaDbTablesInitialized = poolInstance
+
+    globalForDb.__arenaDbTablesInitialized = rawPool
       .query(initSql)
       .then(() => {})
       .catch((err) => {
         console.error("DB init error:", err);
       });
+
+    globalForDb.__arenaNextJsPostgresqlPool = new Proxy(rawPool, {
+      get(target, prop, receiver) {
+        if (prop === "query") {
+          return async (...args: any[]) => {
+            if (globalForDb.__arenaDbTablesInitialized) {
+              await globalForDb.__arenaDbTablesInitialized;
+            }
+            return (target.query as any)(...args);
+          };
+        }
+        const val = Reflect.get(target, prop, receiver);
+        return typeof val === "function" ? val.bind(target) : val;
+      },
+    });
   }
   return globalForDb.__arenaNextJsPostgresqlPool;
 }
@@ -78,7 +93,6 @@ export const pool = new Proxy({} as Pool, {
 
 export const db = new Proxy({} as ReturnType<typeof drizzle>, {
   get(_, prop) {
-    const p = getPool();
-    return (drizzle(p) as any)[prop];
+    return (drizzle(getPool()) as any)[prop];
   },
 });
